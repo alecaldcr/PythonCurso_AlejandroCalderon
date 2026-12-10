@@ -137,3 +137,41 @@ print(objeto1 is objeto2)
 
 print("\nDecorator")
 
+### Inyección de dependencias
+
+### Contendor manual
+
+class Contenedor:
+    def __init__(self):
+        self._registro = {}
+
+    def registrar(self, nombre, proveedor):
+        return self._registro[nombre] == proveedor
+
+    def resuelve(self, nombre):
+        return self._registro[nombre]()
+
+class Logger:
+    def info(self, msg):
+        print(f"[INFO] -- {msg}")
+
+class ServicioOrden:
+    def __init__(self, logger):
+        self.logger = logger
+
+    def procesar(self):
+        self.logger.info("Procesando orden...")
+
+### Instanciación
+
+servicio_orden = ServicioOrden(Logger())
+
+contenedor = Contenedor()
+contenedor.registrar("logger", lambda: Logger())
+contenedor.registrar("servicio_orden", lambda: ServicioOrden(contenedor.resuelve("logger")))
+
+servicio_orden_inyectado = contenedor.resuelve("servicio_orden")
+servicio_orden_inyectado.procesar()
+
+service_orden_inyectado2 = contenedor.resuelve("servicio_orden")
+service_orden_inyectado3 = contenedor.resuelve("servicio_orden")
